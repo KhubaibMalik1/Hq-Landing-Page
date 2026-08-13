@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HQ Learning Hub | Canadian Job Market Positioning Strategy</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --border-color: #30363d;
+            --accent-blue: #2f81f7;
+            --accent-hover: #1f6feb;
+            --text-main: #f0f6fc;
+            --text-muted: #8b949e;
+            --success-color: #2ea043;
+            --error-color: #f85149;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin: 0 0 8px 0;
+            color: var(--text-main);
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text-main);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            color: var(--text-main);
+            font-size: 0.95rem;
+            box-sizing: border-box;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(47, 129, 247, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--accent-hover);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #statusMessage {
+            margin-top: 18px;
+            font-size: 0.85rem;
+            text-align: center;
+            line-height: 1.4;
+            display: none;
+        }
+
+        .status-success {
+            color: var(--success-color);
+            display: block !important;
+        }
+
+        .status-error {
+            color: var(--error-color);
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>HQ Learning Hub</h1>
+        <p>Learn how Canadian employers evaluate international talent and master your professional positioning.</p>
+    </div>
+
+    <form id="leadForm">
+        <div class="form-group">
+            <label for="fullName">Full Name *</label>
+            <input type="text" id="fullName" required placeholder="e.g. Sarah Jenkins">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input type="email" id="email" required placeholder="e.g. sarah@example.com">
+        </div>
+
+        <div class="form-group">
+            <label for="phone">Phone Number (Optional)</label>
+            <input type="tel" id="phone" placeholder="e.g. +1 555 019 2834">
+        </div>
+
+        <button type="submit" id="submitBtn">Request Program Information</button>
+    </form>
+
+    <div id="statusMessage"></div>
+</div>
+
+<script>
+    // Replace with your actual n8n Webhook URL from Step 3
+    const N8N_WEBHOOK_URL = 'https://consigliere.app.n8n.cloud/webhook-test/lead-capture';
+
+    const form = document.getElementById('leadForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMessage = document.getElementById('statusMessage');
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // UI Feedback during request
+        submitBtn.disabled = true;
+        submitBtn.innerText = 'Submitting...';
+        statusMessage.className = '';
+        statusMessage.style.display = 'none';
+
+        // Prepare Payload matching the required schema
+        const payload = {
+            Full_Name: document.getElementById('fullName').value.trim(),
+            Email: document.getElementById('email').value.trim(),
+            Phone: document.getElementById('phone').value.trim() || 'N/A'
+        };
+
+        try {
+            const response = await fetch(N8N_WEBHOOK_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (response.ok) {
+                statusMessage.innerText = 'Request submitted successfully! Check your email inbox shortly.';
+                statusMessage.classList.add('status-success');
+                form.reset();
+            } else {
+                throw new Error('Server returned an error status.');
+            }
+        } catch (error) {
+            statusMessage.innerText = 'Unable to submit your request. Please try again.';
+            statusMessage.classList.add('status-error');
+        } finally {
+            submitBtn.disabled = false;
+            submitBtn.innerText = 'Request Program Information';
+        }
+    });
+</script>
+
+</body>
+</html>
